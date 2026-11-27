@@ -390,7 +390,8 @@ export function SettingsPanel({
               modes={[
                 { id: "x", label: "X", style: "bg-quad text-text-muted" },
                 { id: "circle", label: "Circle", style: "bg-brand-cyan/20 text-brand-cyan" },
-                { id: "heart", label: "Heart", style: "bg-brand-pink/20 text-brand-pink" },
+                { id: "heart", label: "Heart", style: "bg-brand-cyan/20 text-brand-cyan" },
+                { id: "check", label: "Check", style: "bg-brand-cyan/20 text-brand-cyan" },
               ]}
               currentMode={markerType}
               onChange={setMarkerType}

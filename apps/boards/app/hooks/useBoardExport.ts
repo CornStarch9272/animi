@@ -364,6 +364,29 @@ export function useBoardExport(
           ctx.fill(heartPath);
           ctx.stroke(heartPath);
           ctx.restore();
+        } else if (currentMarkerType === "check") {
+          const padding = 4;
+          const checkSize = Math.max(0, Math.min(cellWidth, cellHeight) - padding * 2);
+          const checkX = x + (cellWidth - checkSize) / 2;
+          const checkY = y + (cellHeight - checkSize) / 2;
+          const scale = checkSize / 24;
+
+          ctx.save();
+          ctx.translate(checkX, checkY);
+          ctx.scale(scale, scale);
+
+          const checkPath = new Path2D("M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z");
+
+          ctx.fillStyle = strokeColor || "#ef4444";
+          ctx.strokeStyle = strokeColor || "#ef4444";
+
+          ctx.lineWidth = 1.5;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+
+          ctx.fill(checkPath);
+          ctx.stroke(checkPath);
+          ctx.restore();
         } else {
           const padding = 8;
           const xSize = Math.max(0, Math.min(cellWidth, cellHeight) - padding * 2);
