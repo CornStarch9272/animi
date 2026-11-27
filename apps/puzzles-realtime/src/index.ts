@@ -146,49 +146,73 @@ export interface Env {
   ADMIN_KEY: string;
 }
 
+async function handleAdmin(request: Request, env: Env, url: URL): Promise<Response> {
+  const authHeader = request.headers.get("X-Admin-Key");
+  if (!env.ADMIN_KEY || !authHeader || authHeader !== env.ADMIN_KEY) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+
+  try {
+    const body: any = await request.json();
+    const roomId = body.roomId || "default";
+    const stub = env.ROOM.get(env.ROOM.idFromName(roomId));
+
+    if (url.pathname === "/api/admin/update-puzzle") {
+      return await stub.fetch(
+        new Request("https://internal/api/admin/update-puzzle", {
+          method: "POST",
+          body: JSON.stringify(body),
+        }),
+      );
+    }
+
+    if (url.pathname === "/api/admin/set-closed") {
+      if (typeof body.closed !== "boolean") {
+        return new Response("closed must be true or false", { status: 400 });
+      }
+      return await stub.fetch(
+        new Request("https://internal/api/admin/set-closed", {
+          method: "POST",
+          body: JSON.stringify({ closed: body.closed }),
+        }),
+      );
+    }
+
+    return new Response("Not found", { status: 404 });
+  } catch {
+    return new Response("Bad Request", { status: 400 });
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
+
     if (url.pathname.startsWith("/api/admin/")) {
-      const authHeader = request.headers.get("X-Admin-Key");
-      if (!env.ADMIN_KEY || !authHeader || authHeader !== env.ADMIN_KEY) {
-        return new Response("Unauthorized", { status: 401 });
-      }
-
-      if (request.method !== "POST") {
-        return new Response("Method not allowed", { status: 405 });
-      }
-
-      try {
-        const body: any = await request.json();
-        const roomId = body.roomId || "default";
-        const stub = env.ROOM.get(env.ROOM.idFromName(roomId));
-
-        if (url.pathname === "/api/admin/update-puzzle") {
-          return await stub.fetch(
-            new Request("https://internal/api/admin/update-puzzle", {
-              method: "POST",
-              body: JSON.stringify(body),
-            }),
-          );
-        }
-
-        if (url.pathname === "/api/admin/set-closed") {
-          if (typeof body.closed !== "boolean") {
-            return new Response("closed must be true or false", { status: 400 });
+      const origin = request.headers.get("Origin") ?? "";
+      const isLocal =
+        origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:");
+      const cors: Record<string, string> = isLocal
+        ? {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
           }
-          return await stub.fetch(
-            new Request("https://internal/api/admin/set-closed", {
-              method: "POST",
-              body: JSON.stringify({ closed: body.closed }),
-            }),
-          );
-        }
+        : {};
 
-        return new Response("Not found", { status: 404 });
-      } catch (err) {
-        return new Response("Bad Request", { status: 400 });
+      // the browser's preflight has no key, so answer it before the auth check
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: cors });
       }
+
+      const res = await handleAdmin(request, env, url);
+      const out = new Response(res.body, res);
+      for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+      return out;
     }
 
     const match = url.pathname.match(/^\/ws\/room\/([\w-]+)$/);
@@ -614,14 +638,16 @@ export class Room extends DurableObject<Env> {
 
     const targetPieces = input.pieces;
 
-    const fallbackAspect =
+    const explicitAspect =
       typeof input.aspect === "number" && Number.isFinite(input.aspect) && input.aspect > 0
         ? input.aspect
         : undefined;
 
-    let aspect: number | undefined;
+    let aspect: number;
 
-    try {
+    if (explicitAspect !== undefined) {
+      aspect = explicitAspect;
+    } else {
       const res = await fetch(imageUrl, {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -637,14 +663,6 @@ export class Room extends DurableObject<Env> {
         throw new Error("Could not parse image dimensions from image bytes.");
       }
       aspect = dims.width / dims.height;
-    } catch (err: any) {
-      console.error("Failed to detect image dimensions:", err);
-      if (fallbackAspect === undefined) {
-        throw new Error(
-          `Failed to determine puzzle aspect ratio: ${err.message}. Please provide 'aspect' manually in your request.`,
-        );
-      }
-      aspect = fallbackAspect;
     }
 
     const rows = Math.max(2, Math.round(Math.sqrt(targetPieces / aspect)));

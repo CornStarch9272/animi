@@ -19,7 +19,7 @@ interface RightPanelProps {
 }
 
 export function RightPanel({ cellsState, images, input, history }: RightPanelProps) {
-  const { cells, updateCell } = cellsState;
+  const { cells, updateCell, setCells } = cellsState;
   const { storeImage, resolveImage } = images;
   const { selectedCellIndex, setSelectedCellIndex } = input;
   const { beginAction, endAction } = history;
@@ -44,7 +44,7 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
   const activeIndex = activeCell?.activeImageIndex ?? 0;
   const currentImageUrl = activeImages[activeIndex] ?? "";
 
-  const compressImageToBlob = (file: File, maxWidth = 800, quality = 0.7): Promise<Blob> => {
+  const compressImageToBlob = (file: Blob, maxWidth = 800, quality = 0.7): Promise<Blob> => {
     return new Promise((resolve, reject) => {
       const img = new window.Image();
       const url = URL.createObjectURL(file);
@@ -266,9 +266,15 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
             <input
               type="text"
               placeholder="Paste Image URL..."
-              value={currentImageUrl.startsWith("data:") ? "[Local Image File]" : currentImageUrl}
+              value={
+                currentImageUrl.startsWith("data:") || currentImageUrl.startsWith("img:")
+                  ? "[Image Data]"
+                  : currentImageUrl
+              }
               onFocus={() => beginAction()}
-              onBlur={() => endAction()}
+              onBlur={() => {
+                endAction();
+              }}
               onChange={(e) => {
                 const val = e.target.value;
                 const newImages = [...activeImages];

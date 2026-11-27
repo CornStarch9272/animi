@@ -36,7 +36,7 @@ function CellImage({ imageUrl, resolveImage, boardBg }: CellImageProps) {
   if (!src || hasError) {
     return (
       <div className="flex h-full w-full items-center justify-center p-1 text-center">
-        <span className="text-lg leading-tight text-text-muted">Failed to load</span>
+        <span className="text-xl leading-tight text-text-muted">Loading...</span>
       </div>
     );
   }
@@ -187,6 +187,17 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                       >
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                       </svg>
+                    ) : markerType === "check" ? (
+                      <svg
+                        className="h-full w-full p-1"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                      </svg>
                     ) : (
                       <svg
                         className="h-full w-full p-2"
@@ -215,14 +226,14 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                 {index === selectedCellIndex && index !== draggedSourceIndex && (
                   <>
                     <div className="pointer-events-none absolute inset-0 z-20 border-4 border-brand-pink" />
-                    <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded bg-brand-pink px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white shadow-md">
+                    <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded bg-brand-pink px-2.5 py-1 text-xs font-extrabold tracking-wider text-white shadow-lg shadow-black/50">
                       SELECTED
                     </div>
                   </>
                 )}
 
                 {index === draggedSourceIndex && (
-                  <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded bg-moving px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white shadow-md">
+                  <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded bg-moving px-2.5 py-1 text-xs font-extrabold tracking-wider text-white shadow-lg shadow-black/50">
                     MOVING
                   </div>
                 )}
