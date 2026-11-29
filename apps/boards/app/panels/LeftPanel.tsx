@@ -14,6 +14,9 @@ import {
   ChevronLeft,
   ChevronUp,
   Search,
+  Heart,
+  Circle,
+  Check,
 } from "lucide-react";
 import { Dropdown } from "@/components/Dropdown";
 import { ToolButton } from "@/components/ToolButton";
@@ -28,6 +31,7 @@ import type { useAniListSearch } from "@/hooks/useAniListSearch";
 import type { useBoardExport } from "@/hooks/useBoardExport";
 import type { useBoardCells } from "@/hooks/useBoardCells";
 import type { useBoardImages } from "@/hooks/useBoardImages";
+import { ToolCycleButton } from "@/components/ToolCycleButton";
 
 interface LeftPanelProps {
   dimensions: ReturnType<typeof useBoardDimensions>;
@@ -67,6 +71,8 @@ export function LeftPanel({
     setBoardRadius,
     showCellID,
     setShowCellID,
+    markerType,
+    setMarkerType,
   } = style;
   const { tool, setTool, inputRef, setActiveBrush } = input;
   const { query, setQuery, results, setResults, category, setCategory } = anilist;
@@ -115,12 +121,28 @@ export function LeftPanel({
             setTool={setTool}
             icon={Pipette}
           />
-          <ToolButton
+          <ToolCycleButton
             id="marker"
             tip="Marker (X)"
             currentTool={tool}
             setTool={setTool}
-            icon={X}
+            modes={[
+              { id: "X", label: "X" },
+              { id: "circle", label: "circle" },
+              { id: "heart", label: "heart" },
+              { id: "check", label: "check" },
+            ]}
+            currentMode={markerType}
+            onChange={setMarkerType}
+            icon={
+              markerType === "check"
+                ? Check
+                : markerType === "heart"
+                  ? Heart
+                  : markerType === "circle"
+                    ? Circle
+                    : X
+            }
             iconClassName="size-7"
           />
         </div>
