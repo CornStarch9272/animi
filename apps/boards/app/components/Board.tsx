@@ -54,41 +54,20 @@ function CellImage({ imageUrl, resolveImage, boardBg }: CellImageProps) {
 }
 
 export function Board({ boardRef, dimensions, style, input, images, cellsState }: BoardProps) {
-  const { rows, cols, cellWidth, cellHeight } = dimensions;
-  const {
-    boardBg,
-    boardOutline,
-    boardTitleBg,
-    boardLines,
-    titleColor,
-    outerBorder,
-    gridThickness,
-    boardRadius,
-    boardTitle,
-    showImages,
-    showNames,
-    showCellID,
-    showBoardTitle,
-    markerType,
-    markerColor,
-  } = style;
-  const { pressedKeys, mouseButtons, handleMove, draggedSourceIndex, tool, selectedCellIndex } =
-    input;
-  const { resolveImage } = images;
-  const { cells } = cellsState;
+  const gap = style.gridThickness;
+  const radius = Number(style.boardRadius) || 0;
 
-  const gap = gridThickness;
-  const radius = Number(boardRadius) || 0;
-
-  const totalWidth = Math.max(1, cols) * cellWidth + (Math.max(1, cols) - 1) * gap;
-  const totalHeight = Math.max(1, rows) * cellHeight + (Math.max(1, rows) - 1) * gap;
+  const totalWidth =
+    Math.max(1, dimensions.cols) * dimensions.cellWidth + (Math.max(1, dimensions.cols) - 1) * gap;
+  const totalHeight =
+    Math.max(1, dimensions.rows) * dimensions.cellHeight + (Math.max(1, dimensions.rows) - 1) * gap;
 
   return (
     <div
       ref={boardRef}
       style={{
-        background: boardLines,
-        border: `${outerBorder}px solid ${boardOutline}`,
+        background: style.boardLines,
+        border: `${style.outerBorder}px solid ${style.boardOutline}`,
         borderRadius: radius > 0 ? `${radius + 12}px` : "0px",
       }}
       className="mx-auto w-fit p-2"
@@ -99,17 +78,17 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
           borderRadius: radius > 0 ? `${radius}px` : "0px",
         }}
       >
-        {showBoardTitle && (
-          <div style={{ background: boardTitleBg }} className="mb-2">
+        {style.showBoardTitle && (
+          <div style={{ background: style.boardTitleBg }} className="mb-2">
             <h1
               className="mx-auto p-2 text-center text-4xl wrap-break-word whitespace-pre-wrap"
               style={{
                 maxWidth: `${totalWidth}px`,
                 lineHeight: "1.2",
-                color: titleColor,
+                color: style.titleColor,
               }}
             >
-              {boardTitle || "My Anime Board"}
+              {style.boardTitle || "My Anime Board"}
             </h1>
           </div>
         )}
@@ -120,8 +99,8 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
             width: `${totalWidth}px`,
             gridAutoRows: "min-content",
             gap: `${gap}px`,
-            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-            background: boardLines,
+            gridTemplateColumns: `repeat(${dimensions.cols}, minmax(0, 1fr))`,
+            background: style.boardLines,
           }}
           onContextMenu={(e) => e.preventDefault()}
           onMouseDown={(e) => {
@@ -130,14 +109,14 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
             const cellElement = target.closest("[data-index]");
             if (!cellElement) return;
 
-            handleMove(e.clientX, e.clientY, {
-              lmb: e.button === 0 && !pressedKeys[" "],
+            input.handleMove(e.clientX, e.clientY, {
+              lmb: e.button === 0 && !input.pressedKeys[" "],
               rmb: e.button === 2,
             });
           }}
-          onMouseMove={(e) => handleMove(e.clientX, e.clientY, mouseButtons)}
+          onMouseMove={(e) => input.handleMove(e.clientX, e.clientY, input.mouseButtons)}
         >
-          {cells.slice(0, rows * cols).map((cell, index) => {
+          {cellsState.cells.slice(0, dimensions.rows * dimensions.cols).map((cell, index) => {
             const previewCell = cell;
             const activeImageUrl = cell?.images?.[cell.activeImageIndex ?? 0] ?? "";
 
@@ -146,38 +125,38 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                 key={index}
                 data-index={index}
                 style={{
-                  width: `${cellWidth}px`,
-                  height: `${cellHeight}px`,
-                  background: `${boardBg}`,
+                  width: `${dimensions.cellWidth}px`,
+                  height: `${dimensions.cellHeight}px`,
+                  background: `${style.boardBg}`,
                 }}
-                className={`relative ${pressedKeys[" "] ? "cursor-grab active:cursor-grabbing" : "cursor-crosshair"} group overflow-hidden transition-all duration-0`}
+                className={`relative ${input.pressedKeys[" "] ? "cursor-grab active:cursor-grabbing" : "cursor-crosshair"} group overflow-hidden transition-all duration-0`}
               >
-                {showImages && (previewCell?.showImage ?? true) && activeImageUrl && (
+                {style.showImages && (previewCell?.showImage ?? true) && activeImageUrl && (
                   <CellImage
                     imageUrl={activeImageUrl}
-                    resolveImage={resolveImage}
-                    boardBg={boardBg}
+                    resolveImage={images.resolveImage}
+                    boardBg={style.boardBg}
                   />
                 )}
 
-                {showCellID !== "off" && (
+                {style.showCellID !== "off" && (
                   <div className="pointer-events-none absolute top-1.5 left-1.5 z-20 rounded bg-black/75 px-1.5 py-0.5 text-[20px] font-bold text-white shadow">
-                    {showCellID === "number"
+                    {style.showCellID === "number"
                       ? index + 1
-                      : `${Math.floor(index / cols) + 1}-${(index % cols) + 1}`}
+                      : `${Math.floor(index / dimensions.cols) + 1}-${(index % dimensions.cols) + 1}`}
                   </div>
                 )}
 
                 {previewCell?.marked && (
                   <div
-                    style={{ color: markerColor }}
+                    style={{ color: style.markerColor }}
                     className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden"
                   >
-                    {markerType === "circle" ? (
+                    {style.markerType === "circle" ? (
                       <svg className="h-full w-full p-2" viewBox="0 0 24 24" fill="currentColor">
                         <circle cx="12" cy="12" r="10" />
                       </svg>
-                    ) : markerType === "heart" ? (
+                    ) : style.markerType === "heart" ? (
                       <svg
                         className="h-full w-full p-2"
                         viewBox="0 0 24 24"
@@ -187,7 +166,7 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                       >
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                       </svg>
-                    ) : markerType === "check" ? (
+                    ) : style.markerType === "check" ? (
                       <svg
                         className="h-full w-full p-1"
                         viewBox="0 0 24 24"
@@ -215,7 +194,7 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                   </div>
                 )}
 
-                {showNames && (previewCell?.showName ?? true) && previewCell?.name && (
+                {style.showNames && (previewCell?.showName ?? true) && previewCell?.name && (
                   <div className="pointer-events-none absolute right-2 bottom-2 left-2 z-20 flex max-h-[90%] items-center justify-center rounded-md bg-black/75 px-1 py-1 shadow-md">
                     <p className="custom-scrollbar overflow-y-auto text-center text-[15px] leading-tight font-semibold wrap-break-word whitespace-normal text-gray-200">
                       {previewCell.name}
@@ -223,7 +202,7 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                   </div>
                 )}
 
-                {index === selectedCellIndex && index !== draggedSourceIndex && (
+                {index === input.selectedCellIndex && index !== input.draggedSourceIndex && (
                   <>
                     <div className="pointer-events-none absolute inset-0 z-20 border-4 border-brand-pink" />
                     <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded bg-brand-pink px-2.5 py-1 text-xs font-extrabold tracking-wider text-white shadow-lg shadow-black/50">
@@ -232,7 +211,7 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                   </>
                 )}
 
-                {index === draggedSourceIndex && (
+                {index === input.draggedSourceIndex && (
                   <div className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded bg-moving px-2.5 py-1 text-xs font-extrabold tracking-wider text-white shadow-lg shadow-black/50">
                     MOVING
                   </div>
@@ -240,9 +219,11 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
 
                 <div
                   className={`pointer-events-none absolute inset-0 transition-all duration-0 ${
-                    mouseButtons.lmb && tool === "select" && index === selectedCellIndex
+                    input.mouseButtons.lmb &&
+                    input.tool === "select" &&
+                    index === input.selectedCellIndex
                       ? "z-10 ring-4 ring-brand-pink ring-inset"
-                      : index === draggedSourceIndex
+                      : index === input.draggedSourceIndex
                         ? "z-10 ring-4 ring-moving ring-inset"
                         : "z-10 ring-inset group-hover:ring-4 group-hover:ring-brand-cyan"
                   } `}

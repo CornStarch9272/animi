@@ -15,7 +15,6 @@ interface NavbarProps {
 }
 
 export function Navbar({ style, boardExport, history, onOpenSettings }: NavbarProps) {
-  const { boardTitle, setBoardTitle, showNames, setShowNames, showImages, setShowImages } = style;
   const { exportBoard, importBoard, downloadBoard, saveBoardAs, copyBoard } = boardExport;
   const { undo, redo, undoable, redoable } = history;
 
@@ -89,11 +88,11 @@ export function Navbar({ style, boardExport, history, onOpenSettings }: NavbarPr
 
           <textarea
             placeholder="Title..."
-            value={boardTitle}
+            value={style.boardTitle}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
-            onChange={(e) => setBoardTitle(e.target.value)}
+            onChange={(e) => style.setBoardTitle(e.target.value)}
             className="pointer-events-auto h-10 w-64 min-w-0 resize-none overflow-hidden rounded-full border-2 border-border-default bg-secondary px-4 pt-2 text-center text-text-white transition-all outline-none focus:border-brand-cyan/75 lg:w-64"
           />
 
