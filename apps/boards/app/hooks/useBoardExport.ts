@@ -436,12 +436,12 @@ export function useBoardExport(
         const boxX = x + offset;
         const boxY = y + offset;
 
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillStyle = style.nametagColor;
         ctx.beginPath();
         ctx.roundRect(boxX, boxY, boxW, boxH, 4); // rounded = 4px
         ctx.fill();
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = style.nametagTextColor;
         ctx.textBaseline = "alphabetic";
         const m = ctx.measureText(label);
         const textY =
@@ -464,7 +464,7 @@ export function useBoardExport(
 
         const labelRadius = 6;
 
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillStyle = style.nametagColor;
         ctx.beginPath();
         ctx.moveTo(labelX + labelRadius, labelY);
         ctx.lineTo(labelX + labelW - labelRadius, labelY);
@@ -483,7 +483,7 @@ export function useBoardExport(
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = "#e5e7eb";
+        ctx.fillStyle = style.nametagTextColor;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
