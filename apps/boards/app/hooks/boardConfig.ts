@@ -31,6 +31,7 @@ export const BOARD_CONFIG = {
     showNames: true,
     showCellID: "off",
     markerType: "x",
+    nametagColor: "#000000bf",
   },
   search: {
     debounceTimeMs: 500,

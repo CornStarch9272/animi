@@ -195,7 +195,10 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                 )}
 
                 {style.showNames && (previewCell?.showName ?? true) && previewCell?.name && (
-                  <div className="pointer-events-none absolute right-2 bottom-2 left-2 z-20 flex max-h-[90%] items-center justify-center rounded-md bg-black/75 px-1 py-1 shadow-md">
+                  <div
+                    style={{ backgroundColor: style.nametagColor || "#ff0000" }}
+                    className="pointer-events-none absolute right-2 bottom-2 left-2 z-20 flex max-h-[90%] items-center justify-center rounded-md px-1 py-1"
+                  >
                     <p className="custom-scrollbar overflow-y-auto text-center text-[15px] leading-tight font-semibold wrap-break-word whitespace-normal text-gray-200">
                       {previewCell.name}
                     </p>
