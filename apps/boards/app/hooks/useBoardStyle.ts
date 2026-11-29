@@ -32,5 +32,6 @@ export function useBoardStyle() {
     setShowBoardTitle: (val: boolean) => updateStyle({ showBoardTitle: val }),
     setMarkerType: (val: string) => updateStyle({ markerType: val }),
     setNametagColor: (val: string) => updateStyle({ nametagColor: val }),
+    setNametagTextColor: (val: string) => updateStyle({ nametagTextColor: val }),
   };
 }

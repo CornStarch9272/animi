@@ -417,6 +417,11 @@ export function SettingsPanel({
               value={style.nametagColor}
               onChange={style.setNametagColor}
             />
+            <ColorSetting
+              label="Nametag Text Color"
+              value={style.nametagTextColor}
+              onChange={style.setNametagTextColor}
+            />
           </div>
         </div>
       </div>
