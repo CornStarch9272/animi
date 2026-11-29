@@ -29,7 +29,6 @@ export function DownloadMenu({
 }: DownloadMenuProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
@@ -43,14 +42,10 @@ export function DownloadMenu({
     return () => window.removeEventListener("mousedown", handler, true);
   }, [open]);
 
-  const run = async (action: () => Promise<void>, isCopy = false) => {
+  const run = async (action: () => Promise<void>) => {
     setBusy(true);
     try {
       await action();
-      if (isCopy) {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -80,14 +75,8 @@ export function DownloadMenu({
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-1.5 rounded-2xl bg-secondary px-3 py-2 text-sm font-medium text-brand-cyan transition-all hover:bg-secondary-hover active:scale-95 lg:px-4"
       >
-        {busy ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : copied ? (
-          <Check className="h-4 w-4" />
-        ) : (
-          <Share className="h-4 w-4" />
-        )}
-        <span>{copied ? "Copied!" : "Share"}</span>
+        <Share className="h-4 w-4" />
+        <span>Share</span>
       </button>
 
       {open && (
@@ -98,7 +87,7 @@ export function DownloadMenu({
           <button disabled={busy} className={item} onClick={() => run(onSaveAs)}>
             <FolderDown className="size-5 text-brand-cyan md:size-4" /> Save as...
           </button>
-          <button disabled={busy} className={item} onClick={() => run(onCopy, true)}>
+          <button disabled={busy} className={item} onClick={() => run(onCopy)}>
             <Copy className="size-4 text-brand-cyan" /> Copy image
           </button>
 
