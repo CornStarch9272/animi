@@ -140,7 +140,10 @@ export function Board({ boardRef, dimensions, style, input, images, cellsState }
                 )}
 
                 {style.showCellID !== "off" && (
-                  <div className="pointer-events-none absolute top-1.5 left-1.5 z-20 rounded bg-black/75 px-1.5 py-0.5 text-[20px] font-bold text-white shadow">
+                  <div
+                    style={{ color: style.nametagTextColor, backgroundColor: style.nametagColor }}
+                    className="pointer-events-none absolute top-1.5 left-1.5 z-20 rounded bg-black/75 px-1.5 py-0.5 text-[20px] font-bold text-white shadow"
+                  >
                     {style.showCellID === "number"
                       ? index + 1
                       : `${Math.floor(index / dimensions.cols) + 1}-${(index % dimensions.cols) + 1}`}
