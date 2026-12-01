@@ -92,7 +92,6 @@ export function useBoardExport(
           boardLines: style.boardLines ?? BOARD_CONFIG.style.boardLines,
           boardTitleBg: style.boardTitleBg ?? BOARD_CONFIG.style.boardTitleBg,
           titleColor: style.titleColor ?? BOARD_CONFIG.style.titleColor,
-          markerColor: style.markerColor ?? BOARD_CONFIG.style.markerColor,
           outerBorder: style.outerBorder ?? BOARD_CONFIG.style.outerBorder,
           gridThickness: style.gridThickness ?? BOARD_CONFIG.style.gridThickness,
           boardRadius: style.boardRadius ?? BOARD_CONFIG.style.boardRadius,
@@ -102,6 +101,9 @@ export function useBoardExport(
           showNames: style.showNames ?? BOARD_CONFIG.style.showNames,
           showCellID: style.showCellID ?? BOARD_CONFIG.style.showCellID,
           markerType: style.markerType ?? BOARD_CONFIG.style.markerType,
+          markerColor: style.markerColor ?? BOARD_CONFIG.style.markerColor,
+          nametagColor: style.nametagColor ?? BOARD_CONFIG.style.nametagColor,
+          nametagTextColor: style.nametagTextColor ?? BOARD_CONFIG.style.nametagTextColor,
         },
       },
       images: saveImages,
@@ -436,12 +438,12 @@ export function useBoardExport(
         const boxX = x + offset;
         const boxY = y + offset;
 
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillStyle = style.nametagColor;
         ctx.beginPath();
         ctx.roundRect(boxX, boxY, boxW, boxH, 4); // rounded = 4px
         ctx.fill();
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = style.nametagTextColor;
         ctx.textBaseline = "alphabetic";
         const m = ctx.measureText(label);
         const textY =
@@ -464,7 +466,7 @@ export function useBoardExport(
 
         const labelRadius = 6;
 
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillStyle = style.nametagColor;
         ctx.beginPath();
         ctx.moveTo(labelX + labelRadius, labelY);
         ctx.lineTo(labelX + labelW - labelRadius, labelY);
@@ -483,7 +485,7 @@ export function useBoardExport(
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = "#e5e7eb";
+        ctx.fillStyle = style.nametagTextColor;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 

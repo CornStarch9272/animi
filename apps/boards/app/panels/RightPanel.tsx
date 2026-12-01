@@ -19,13 +19,8 @@ interface RightPanelProps {
 }
 
 export function RightPanel({ cellsState, images, input, history }: RightPanelProps) {
-  const { cells, updateCell, setCells } = cellsState;
-  const { storeImage, resolveImage } = images;
-  const { selectedCellIndex, setSelectedCellIndex } = input;
-  const { beginAction, endAction } = history;
-
-  const isCellSelected = selectedCellIndex !== null && selectedCellIndex >= 0;
-  const activeCell = isCellSelected ? cells[selectedCellIndex!] : null;
+  const isCellSelected = input.selectedCellIndex !== null && input.selectedCellIndex >= 0;
+  const activeCell = isCellSelected ? cellsState.cells[input.selectedCellIndex!] : null;
   const [isOpen, setIsOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -78,10 +73,10 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
 
   const processImageFile = async (file: File) => {
     if (!file.type.startsWith("image/")) return;
-    beginAction();
+    history.beginAction();
     try {
       const blob = await compressImageToBlob(file);
-      const id = storeImage(blob);
+      const id = images.storeImage(blob);
 
       const currentImages = [...activeImages];
       if (currentImages.length === 0) {
@@ -90,13 +85,13 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
         currentImages[activeIndex] = id;
       }
 
-      const next = updateCell(selectedCellIndex!, {
+      const next = cellsState.updateCell(input.selectedCellIndex!, {
         images: currentImages,
         activeImageIndex: activeIndex,
       });
-      endAction(next);
+      history.endAction(next);
     } catch (err) {
-      endAction();
+      history.endAction();
     }
   };
 
@@ -159,7 +154,7 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
         className="flex max-h-[80svh] w-60 flex-col items-center gap-2 rounded-l-2xl bg-primary p-3 text-gray-200 shadow-xl select-none md:w-64 md:rounded-2xl"
       >
         <button
-          onClick={() => setSelectedCellIndex(null)}
+          onClick={() => input.setSelectedCellIndex(null)}
           className="absolute top-2 right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-tertiary text-brand-pink transition-colors hover:bg-tertiary-hover hover:text-text-white"
           title="Close"
         >
@@ -168,7 +163,7 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
         <div className="flex w-[95%] flex-1 flex-col gap-2">
           <div className="relative">
             <p className="absolute tracking-wide text-text-muted">
-              {selectedCellIndex !== null && `#${selectedCellIndex + 1}`}
+              {input.selectedCellIndex !== null && `#${input.selectedCellIndex + 1}`}
             </p>
           </div>
 
@@ -177,8 +172,8 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
               <div className="custom-scrollbar flex w-full gap-2 overflow-x-auto px-2 py-1">
                 {activeImages.map((imgUrl, idx) => {
                   const isActive = idx === activeIndex;
-                  const resolved = imgUrl ? resolveImage(imgUrl) : null;
-                  const hasValidSource = isValidImageSource(imgUrl, resolveImage);
+                  const resolved = imgUrl ? images.resolveImage(imgUrl) : null;
+                  const hasValidSource = isValidImageSource(imgUrl, images.resolveImage);
 
                   return (
                     <div
@@ -186,9 +181,11 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                       onClick={() => {
                         if (idx !== activeIndex) {
                           // Switch to this thumbnail if it isn't active
-                          beginAction();
-                          const next = updateCell(selectedCellIndex!, { activeImageIndex: idx });
-                          endAction(next);
+                          history.beginAction();
+                          const next = cellsState.updateCell(input.selectedCellIndex!, {
+                            activeImageIndex: idx,
+                          });
+                          history.endAction(next);
                         } else {
                           // Clicked the already selected thumbnail -> open file explorer to change it
                           fileInputRef.current?.click();
@@ -219,14 +216,14 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          beginAction();
+                          history.beginAction();
                           const newImages = activeImages.filter((_, i) => i !== idx);
                           const newIndex = Math.min(activeIndex, newImages.length - 1);
-                          const next = updateCell(selectedCellIndex!, {
+                          const next = cellsState.updateCell(input.selectedCellIndex!, {
                             images: newImages,
                             activeImageIndex: Math.max(0, newIndex),
                           });
-                          endAction(next);
+                          history.endAction(next);
                         }}
                         className="absolute top-1 right-1 rounded-full bg-black/70 p-0.5 text-brand-pink transition-opacity"
                         title="Remove image"
@@ -239,13 +236,13 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
 
                 <div
                   onClick={() => {
-                    beginAction();
+                    history.beginAction();
                     const newImages = [...activeImages, ""];
-                    const next = updateCell(selectedCellIndex!, {
+                    const next = cellsState.updateCell(input.selectedCellIndex!, {
                       images: newImages,
                       activeImageIndex: newImages.length - 1,
                     });
-                    endAction(next);
+                    history.endAction(next);
                   }}
                   className="flex aspect-160/220 w-20 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border-default text-text-muted transition-colors hover:border-brand-cyan hover:text-brand-cyan"
                   title="Add empty image slot"
@@ -271,9 +268,9 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                   ? "[Image Data]"
                   : currentImageUrl
               }
-              onFocus={() => beginAction()}
+              onFocus={() => history.beginAction()}
               onBlur={() => {
-                endAction();
+                history.endAction();
               }}
               onChange={(e) => {
                 const val = e.target.value;
@@ -283,7 +280,7 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                 } else {
                   newImages[activeIndex] = val;
                 }
-                updateCell(selectedCellIndex!, { images: newImages });
+                cellsState.updateCell(input.selectedCellIndex!, { images: newImages });
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -302,14 +299,16 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                 type="text"
                 placeholder="Name..."
                 value={activeCell?.name || ""}
-                onFocus={() => beginAction()}
-                onBlur={() => endAction()}
+                onFocus={() => history.beginAction()}
+                onBlur={() => history.endAction()}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.currentTarget.blur();
                   }
                 }}
-                onChange={(e) => updateCell(selectedCellIndex!, { name: e.target.value })}
+                onChange={(e) =>
+                  cellsState.updateCell(input.selectedCellIndex!, { name: e.target.value })
+                }
                 className="w-full rounded border-2 border-border-default bg-secondary px-2 py-2 text-xs text-white placeholder-gray-600 transition focus:border-brand-cyan/75 focus:outline-none md:text-sm"
               />
             </div>
@@ -320,9 +319,11 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                 label="Name"
                 checked={activeCell?.showName ?? true}
                 onChange={(checked) => {
-                  beginAction();
-                  const next = updateCell(selectedCellIndex!, { showName: checked });
-                  endAction(next);
+                  history.beginAction();
+                  const next = cellsState.updateCell(input.selectedCellIndex!, {
+                    showName: checked,
+                  });
+                  history.endAction(next);
                 }}
                 className="flex-1"
               />
@@ -332,9 +333,11 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
                 label="Image"
                 checked={activeCell?.showImage ?? true}
                 onChange={(checked) => {
-                  beginAction();
-                  const next = updateCell(selectedCellIndex!, { showImage: checked });
-                  endAction(next);
+                  history.beginAction();
+                  const next = cellsState.updateCell(input.selectedCellIndex!, {
+                    showImage: checked,
+                  });
+                  history.endAction(next);
                 }}
                 className="flex-1"
               />
@@ -345,16 +348,16 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
               label="Marked"
               checked={activeCell?.marked ?? false}
               onChange={(checked) => {
-                beginAction();
-                const next = updateCell(selectedCellIndex!, { marked: checked });
-                endAction(next);
+                history.beginAction();
+                const next = cellsState.updateCell(input.selectedCellIndex!, { marked: checked });
+                history.endAction(next);
               }}
             />
           </div>
 
           <div className="flex gap-2 pt-2">
             <button
-              onClick={() => setSelectedCellIndex(null)}
+              onClick={() => input.setSelectedCellIndex(null)}
               className="flex-1 rounded-xl bg-brand-cyan/10 py-2 text-[10px] font-medium text-brand-cyan transition hover:bg-brand-cyan/30 md:text-xs"
             >
               Clear Select
@@ -363,9 +366,9 @@ export function RightPanel({ cellsState, images, input, history }: RightPanelPro
             {/* CLEAR CELL */}
             <button
               onClick={() => {
-                beginAction();
-                const prev = updateCell(selectedCellIndex!, DEFAULT_CELL);
-                endAction(prev);
+                history.beginAction();
+                const prev = cellsState.updateCell(input.selectedCellIndex!, DEFAULT_CELL);
+                history.endAction(prev);
               }}
               className="flex-1 rounded-xl bg-brand-pink/10 py-2 text-[10px] font-medium text-brand-pink transition hover:bg-brand-pink/30 md:text-xs"
             >

@@ -31,5 +31,7 @@ export function useBoardStyle() {
     setShowCellID: (val: string) => updateStyle({ showCellID: val }),
     setShowBoardTitle: (val: boolean) => updateStyle({ showBoardTitle: val }),
     setMarkerType: (val: string) => updateStyle({ markerType: val }),
+    setNametagColor: (val: string) => updateStyle({ nametagColor: val }),
+    setNametagTextColor: (val: string) => updateStyle({ nametagTextColor: val }),
   };
 }

@@ -36,68 +36,33 @@ export function SettingsPanel({
   history,
   anilist,
 }: SettingsPanelProps) {
-  const {
-    boardBg,
-    setBoardBg,
-    boardOutline,
-    setBoardOutline,
-    showImages,
-    setShowImages,
-    showNames,
-    setShowNames,
-    boardTitleBg,
-    setBoardTitleBg,
-    boardLines,
-    setBoardLines,
-    titleColor,
-    setTitleColor,
-    outerBorder,
-    setOuterBorder,
-    gridThickness,
-    setGridThickness,
-    boardRadius,
-    setBoardRadius,
-    showCellID,
-    setShowCellID,
-    showBoardTitle,
-    setShowBoardTitle,
-    markerType,
-    setMarkerType,
-    markerColor,
-    setMarkerColor,
-  } = style;
-  const { rows, setRows, cols, setCols, cellWidth, setCellWidth, cellHeight, setCellHeight } =
-    dimensions;
-  const { resetBoard } = boardExport;
-  const { shuffleBoard } = boardCells;
-
   const [confirm, setConfirm] = useState("");
 
-  const [localCellWidth, setLocalCellWidth] = useState(cellWidth.toString());
-  const [localCellHeight, setLocalCellHeight] = useState(cellHeight.toString());
-  const [localOuterBorder, setLocalOuterBorder] = useState(outerBorder.toString());
-  const [localGridThickness, setLocalGridThickness] = useState(gridThickness.toString());
-  const [localBoardRadius, setLocalBoardRadius] = useState(boardRadius.toString());
+  const [localCellWidth, setLocalCellWidth] = useState(dimensions.cellWidth.toString());
+  const [localCellHeight, setLocalCellHeight] = useState(dimensions.cellHeight.toString());
+  const [localOuterBorder, setLocalOuterBorder] = useState(style.outerBorder.toString());
+  const [localGridThickness, setLocalGridThickness] = useState(style.gridThickness.toString());
+  const [localBoardRadius, setLocalBoardRadius] = useState(style.boardRadius.toString());
 
   useEffect(() => {
-    setLocalCellWidth(cellWidth.toString());
-  }, [cellWidth]);
+    setLocalCellWidth(dimensions.cellWidth.toString());
+  }, [dimensions.cellWidth]);
 
   useEffect(() => {
-    setLocalCellHeight(cellHeight.toString());
-  }, [cellHeight]);
+    setLocalCellHeight(dimensions.cellHeight.toString());
+  }, [dimensions.cellHeight]);
 
   useEffect(() => {
-    setLocalOuterBorder(outerBorder.toString());
-  }, [outerBorder]);
+    setLocalOuterBorder(style.outerBorder.toString());
+  }, [style.outerBorder]);
 
   useEffect(() => {
-    setLocalGridThickness(gridThickness.toString());
-  }, [gridThickness]);
+    setLocalGridThickness(style.gridThickness.toString());
+  }, [style.gridThickness]);
 
   useEffect(() => {
-    setLocalBoardRadius(boardRadius.toString());
-  }, [boardRadius]);
+    setLocalBoardRadius(style.boardRadius.toString());
+  }, [style.boardRadius]);
 
   const isDragging = useRef(false);
   const dragOffset = useRef({ x: 0, y: 0 });
@@ -169,8 +134,8 @@ export function SettingsPanel({
                   </button>
                   <button
                     onClick={() => {
-                      if (confirm === "reset") resetBoard();
-                      if (confirm === "shuffle") shuffleBoard();
+                      if (confirm === "reset") boardExport.resetBoard();
+                      if (confirm === "shuffle") boardCells.shuffleBoard();
                       setConfirm("");
                     }}
                     className="flex flex-1 cursor-pointer items-center justify-center rounded-full bg-secondary px-2 py-1.5 text-xs font-medium text-red-400 transition-all hover:bg-secondary-hover hover:text-red-300 active:scale-95"
@@ -187,22 +152,26 @@ export function SettingsPanel({
             <div className="flex min-w-0 flex-2 items-center rounded-xl bg-tertiary">
               <input
                 type="number"
-                value={rows === 0 ? "0" : rows.toString()}
+                value={dimensions.rows === 0 ? "0" : dimensions.rows.toString()}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
-                  setRows(isNaN(val) ? 0 : Math.min(BOARD_CONFIG.dimensions.maxRows, val));
+                  dimensions.setRows(
+                    isNaN(val) ? 0 : Math.min(BOARD_CONFIG.dimensions.maxRows, val),
+                  );
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <span className="shrink-0 px-0.5 text-xs font-bold text-border-hover">×</span>
               <input
                 type="number"
-                value={cols === 0 ? "0" : cols.toString()}
+                value={dimensions.cols === 0 ? "0" : dimensions.cols.toString()}
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
-                  setCols(isNaN(val) ? 0 : Math.min(BOARD_CONFIG.dimensions.maxCols, val));
+                  dimensions.setCols(
+                    isNaN(val) ? 0 : Math.min(BOARD_CONFIG.dimensions.maxCols, val),
+                  );
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
@@ -223,7 +192,7 @@ export function SettingsPanel({
                         BOARD_CONFIG.dimensions.maxCellWidth,
                         Math.max(BOARD_CONFIG.dimensions.minCellWidth, val),
                       );
-                  setCellWidth(clamped);
+                  dimensions.setCellWidth(clamped);
                   setLocalCellWidth(clamped.toString());
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -242,7 +211,7 @@ export function SettingsPanel({
                         BOARD_CONFIG.dimensions.maxCellHeight,
                         Math.max(BOARD_CONFIG.dimensions.minCellHeight, val),
                       );
-                  setCellHeight(clamped);
+                  dimensions.setCellHeight(clamped);
                   setLocalCellHeight(clamped.toString());
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -265,7 +234,7 @@ export function SettingsPanel({
                   const clamped = isNaN(val)
                     ? BOARD_CONFIG.style.outerBorder
                     : Math.min(50, Math.max(0, val));
-                  setOuterBorder(clamped);
+                  style.setOuterBorder(clamped);
                   setLocalOuterBorder(clamped.toString());
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -288,7 +257,7 @@ export function SettingsPanel({
                   const clamped = isNaN(val)
                     ? BOARD_CONFIG.style.gridThickness
                     : Math.min(50, Math.max(0, val));
-                  setGridThickness(clamped);
+                  style.setGridThickness(clamped);
                   setLocalGridThickness(clamped.toString());
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -311,7 +280,7 @@ export function SettingsPanel({
                   const clamped = isNaN(val)
                     ? BOARD_CONFIG.style.boardRadius
                     : Math.min(100, Math.max(0, val));
-                  setBoardRadius(clamped);
+                  style.setBoardRadius(clamped);
                   setLocalBoardRadius(clamped.toString());
                 }}
                 className="h-7 w-full min-w-0 [appearance:textfield] bg-transparent text-center text-xs font-bold text-text-white outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -324,8 +293,8 @@ export function SettingsPanel({
               <ToggleSetting
                 className="flex-1"
                 label="Global Show Images"
-                checked={showImages}
-                onChange={setShowImages}
+                checked={style.showImages}
+                onChange={style.setShowImages}
               />
               <div className="flex gap-1">
                 <button
@@ -349,8 +318,8 @@ export function SettingsPanel({
               <ToggleSetting
                 className="flex-1"
                 label="Global Show Names"
-                checked={showNames}
-                onChange={setShowNames}
+                checked={style.showNames}
+                onChange={style.setShowNames}
               />
               <div className="flex gap-1">
                 <button
@@ -372,8 +341,8 @@ export function SettingsPanel({
             <ToggleSetting
               className="flex-1"
               label="Show Board Title"
-              checked={showBoardTitle}
-              onChange={setShowBoardTitle}
+              checked={style.showBoardTitle}
+              onChange={style.setShowBoardTitle}
             />
             <CycleSetting
               label="Cell ID Mode"
@@ -382,8 +351,8 @@ export function SettingsPanel({
                 { id: "number", label: "Number", style: "bg-brand-cyan/20 text-brand-cyan" },
                 { id: "rc", label: "R-C", style: "bg-brand-pink/20 text-brand-pink" },
               ]}
-              currentMode={showCellID}
-              onChange={setShowCellID}
+              currentMode={style.showCellID}
+              onChange={style.setShowCellID}
             />
             <CycleSetting
               label="Marker Type"
@@ -393,8 +362,8 @@ export function SettingsPanel({
                 { id: "heart", label: "Heart", style: "bg-brand-cyan/20 text-brand-cyan" },
                 { id: "check", label: "Check", style: "bg-brand-cyan/20 text-brand-cyan" },
               ]}
-              currentMode={markerType}
-              onChange={setMarkerType}
+              currentMode={style.markerType}
+              onChange={style.setMarkerType}
             />
 
             <CycleSetting
@@ -418,15 +387,41 @@ export function SettingsPanel({
               value={style.boardBg}
               onChange={(color) => style.setBoardBg(color)}
             />
-            <ColorSetting label="Board Outline" value={boardOutline} onChange={setBoardOutline} />
+            <ColorSetting
+              label="Board Outline"
+              value={style.boardOutline}
+              onChange={style.setBoardOutline}
+            />
             <ColorSetting
               label="Title Background"
-              value={boardTitleBg}
-              onChange={setBoardTitleBg}
+              value={style.boardTitleBg}
+              onChange={style.setBoardTitleBg}
             />
-            <ColorSetting label="Title Text" value={titleColor} onChange={setTitleColor} />
-            <ColorSetting label="Grid Lines" value={boardLines} onChange={setBoardLines} />
-            <ColorSetting label="Marker Color" value={markerColor} onChange={setMarkerColor} />
+            <ColorSetting
+              label="Title Text"
+              value={style.titleColor}
+              onChange={style.setTitleColor}
+            />
+            <ColorSetting
+              label="Grid Lines"
+              value={style.boardLines}
+              onChange={style.setBoardLines}
+            />
+            <ColorSetting
+              label="Marker Color"
+              value={style.markerColor}
+              onChange={style.setMarkerColor}
+            />
+            <ColorSetting
+              label="Nametag Color"
+              value={style.nametagColor}
+              onChange={style.setNametagColor}
+            />
+            <ColorSetting
+              label="Nametag Text Color"
+              value={style.nametagTextColor}
+              onChange={style.setNametagTextColor}
+            />
           </div>
         </div>
       </div>
